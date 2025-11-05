@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carbon Footprint Universe — Login + Universe</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{--accent:#00ffff;--accent2:#00cc88;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,Arial,system-ui;background:#000;color:#fff;overflow:hidden;}
+
+/* LOGIN PAGE */
+#loginPage{
+  position:fixed;inset:0;background:radial-gradient(circle at center,#000015,#001020);
+  display:flex;justify-content:center;align-items:center;z-index:1000;
+}
+.login-box{
+  background:rgba(255,255,255,0.08);padding:40px;border-radius:14px;text-align:center;
+  box-shadow:0 0 25px rgba(0,255,255,0.25);width:340px;
+}
+.login-box h2{margin-bottom:20px;color:var(--accent);}
+.login-box input{
+  width:100%;padding:10px;margin:6px 0;border:none;border-radius:8px;
+  background:#022;color:#aff;
+}
+.login-box button{
+  width:100%;padding:10px;margin-top:12px;border:none;border-radius:8px;
+  background:var(--accent);color:#000;font-weight:700;cursor:pointer;
+}
+.login-box button:hover{background:#00ccaa;}
+.social-btn{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
+.social-btn button{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  border:none;border-radius:8px;padding:10px;font-weight:600;cursor:pointer;font-size:15px;
+}
+.google{background:#fff;color:#000;}
+.facebook{background:#1877F2;color:#fff;}
+.google:hover{background:#ddd;}
+.facebook:hover{background:#0d5bd7;}
+.msg{color:#ff8080;margin-top:8px;display:none;}
+
+/* MAIN UNIVERSE PAGE */
+#mainPage{display:none;}
+.stars{position:fixed;inset:0;z-index:0;background-image:url("https://i.ibb.co/7tC7Y3L/stars-bg.jpg");background-size:cover;opacity:0.95;}
+.shooting-container{position:fixed;inset:0;pointer-events:none;z-index:1}
+.sun{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:160px;height:160px;border-radius:50%;background-image:url("https://upload.wikimedia.org/wikipedia/commons/4/47/Sun_true_color.jpg");
+  background-size:cover;box-shadow:0 0 120px 40px rgba(255,170,0,0.45);animation:sunSpin 28s linear infinite;}
+@keyframes sunSpin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+.orbit{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(255,255,255,0.06);}
+.orbit.o1{width:360px;height:360px;animation:rot1 12s linear infinite;}
+.orbit.o2{width:520px;height:520px;animation:rot2 18s linear infinite reverse;}
+.orbit.o3{width:700px;height:700px;animation:rot3 26s linear infinite;}
+@keyframes rot1{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes rot2{from{transform:translate(-50%,-50%) rotate(360deg)}to{transform:translate(-50%,-50%) rotate(0)}}
+@keyframes rot3{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+.planet{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);border-radius:50%;
+display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;cursor:pointer;
+transition:transform .18s ease,box-shadow .18s ease;}
+.planet:hover{transform:translate(-50%,-50%) scale(1.14);box-shadow:0 0 28px rgba(0,255,200,0.2);}
+.planet .label{margin-top:8px;font-size:0.9rem;color:var(--accent);}
+.earth{width:92px;height:92px;background-image:url("https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57730/land_ocean_ice_2048.jpg");background-size:cover;box-shadow:0 0 30px #2ac6ff;}
+.awareness{width:80px;height:80px;background-image:url("https://upload.wikimedia.org/wikipedia/commons/0/02/Mars_true_color.jpg");background-size:cover;box-shadow:0 0 28px #ff7a50;}
+.tips{width:74px;height:74px;background-image:url("https://upload.wikimedia.org/wikipedia/commons/8/85/Venus_globe.jpg");background-size:cover;box-shadow:0 0 28px #ffd54a;}
+
+#rocket{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) scale(0);font-size:48px;z-index:60;pointer-events:none;}
+#rocket.launch{animation:rocketLaunch 1.9s cubic-bezier(.22,.9,.3,1) forwards;}
+@keyframes rocketLaunch{0%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}100%{transform:translateX(-50%) translateY(-900px) scale(1.4);opacity:0}}
+
+.panel{position:fixed;left:50%;top:10%;transform:translateX(-50%);width:920px;max-width:95%;
+display:grid;grid-template-columns:420px 1fr;gap:16px;z-index:80;padding:14px;
+background:rgba(2,10,15,0.9);border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,0.6);
+border:1px solid rgba(0,191,255,0.06);opacity:0;pointer-events:none;transition:opacity .28s ease,transform .28s ease;}
+.panel.open{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(8px);}
+.leftCard{padding:10px;}
+.rightCard{padding:10px;display:flex;flex-direction:column;gap:12px;}
+.closeBtn{position:absolute;top:12px;right:18px;background:transparent;border:none;color:#ff8080;font-size:20px;cursor:pointer;}
+label{display:block;font-size:14px;color:#bfefff;margin-top:8px;}
+input{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:none;background:#081516;color:#e6fbff;}
+.btn{padding:10px 14px;border-radius:10px;border:none;background:var(--accent2);color:#001;font-weight:700;cursor:pointer;}
+.small{font-size:13px;padding:8px 10px;border-radius:8px;}
+.result{font-weight:700;color:#c8ffdf;margin-top:8px;}
+.suggest{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:10px;border-radius:8px;border-left:4px solid var(--accent2);color:#dfffe6;}
+.chartBox{background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.00));padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);}
+.logoutBtn{position:fixed;top:10px;right:10px;background:#ff8080;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;color:#000;font-weight:bold;z-index:90;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-box">
+    <h2>Login</h2>
+    <input type="text" id="user" placeholder="Username">
+    <input type="password" id="pass" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <div class="msg" id="msg">Invalid username or password</div>
+    <div class="social-btn">
+      <button class="google" onclick="googleLogin()">
+        <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/google.svg" width="18">Continue with Google
+      </button>
+      <button class="facebook" onclick="facebookLogin()">
+        <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" width="18" fill="white">Continue with Facebook
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN PAGE -->
+<div id="mainPage">
+  <button class="logoutBtn" onclick="logout()">Logout</button>
+  <div class="stars"></div>
+  <div class="shooting-container" id="shooting"></div>
+  <div class="sun"></div>
+  <div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div>
+  <div class="planet earth" id="earth" style="top:calc(50% - 180px);left:50%;"><div class="label">🌍 Calculator</div></div>
+  <div class="planet awareness" id="awareness" style="top:calc(50% - 260px);left:50%;"><div class="label">🌿 Awareness</div></div>
+  <div class="planet tips" id="tips" style="top:calc(50% - 350px);left:50%;"><div class="label">💡 Eco Tips</div></div>
+  <div id="rocket">🚀</div>
+
+  <div id="panel" class="panel" aria-hidden="true">
+    <button class="closeBtn" id="closePanel">✖</button>
+    <div class="leftCard" id="leftCard"></div>
+    <div class="rightCard">
+      <div class="chartBox"><canvas id="barChart"></canvas></div>
+      <div class="chartBox"><canvas id="pieChart"></canvas></div>
+      <div class="suggest"><strong>Suggestion:</strong><div id="suggestText">Calculate to get tailored tips.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== LOGIN LOGIC ===== */
+function login(){
+  const u=document.getElementById('user').value.trim();
+  const p=document.getElementById('pass').value.trim();
+  if(u==="admin" && p==="1234"){
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('mainPage').style.display='block';
+  }else{
+    const msg=document.getElementById('msg');msg.style.display='block';
+  }
+}
+function googleLogin(){alert("Simulated Google login successful ✅");document.getElementById('loginPage').style.display='none';document.getElementById('mainPage').style.display='block';}
+function facebookLogin(){alert("Simulated Facebook login successful ✅");document.getElementById('loginPage').style.display='none';document.getElementById('mainPage').style.display='block';}
+function logout(){document.getElementById('mainPage').style.display='none';document.getElementById('loginPage').style.display='flex';}
+
+/* ===== UNIVERSE + CALCULATOR ===== */
+const earth=document.getElementById('earth'),awareness=document.getElementById('awareness'),tips=document.getElementById('tips');
+const rocket=document.getElementById('rocket'),panel=document.getElementById('panel'),leftCard=document.getElementById('leftCard');
+const closePanelBtn=document.getElementById('closePanel'),suggestText=document.getElementById('suggestText');
+let barChart=null,pieChart=null;
+
+function launchRocketThenOpen(type){rocket.classList.add('launch');setTimeout(()=>{rocket.classList.remove('launch');openPanelFor(type);},1950);}
+function openPanelFor(t){leftCard.innerHTML='';panel.classList.add('open');if(t==='calculator')renderCalculator();else if(t==='awareness')renderAwareness();else renderTips();ensureCharts();}
+function closePanel(){panel.classList.remove('open');}
+closePanelBtn.addEventListener('click',closePanel);
+earth.addEventListener('click',()=>launchRocketThenOpen('calculator'));
+awareness.addEventListener('click',()=>launchRocketThenOpen('awareness'));
+tips.addEventListener('click',()=>launchRocketThenOpen('tips'));
+
+/* FACTORS */
+const FACTORS={e:0.92,t:0.12,w:0.45,s:0.65,f:0.55,g:0.25};
+
+function renderCalculator(){
+leftCard.innerHTML=`
+<h3>🌍 Monthly Carbon Calculator</h3>
+<label>Electricity (kWh / month)</label><input id="in_e" type="number" placeholder="e.g. 160"/>
+<label>Travel Distance (km / month)</label><input id="in_t" type="number" placeholder="e.g. 200"/>
+<label>Waste Produced (kg / month)</label><input id="in_w" type="number" placeholder="e.g. 20"/>
+<label>Smoking (cigarettes / month)</label><input id="in_s" type="number" placeholder="e.g. 30"/>
+<label>Food (non-veg meals / month)</label><input id="in_f" type="number" placeholder="e.g. 25"/>
+<label>Gadget Usage (hours / day)</label><input id="in_g" type="number" placeholder="e.g. 5"/>
+<div style="display:flex;gap:8px;margin-top:10px">
+<button class="btn" id="calcBtn">Calculate</button>
+<button class="btn small" id="resetBtn" style="background:#ff8a8a">Reset</button>
+</div><div class="result" id="calcResult"></div>`;
+document.getElementById('calcBtn').addEventListener('click',onCalculate);
+document.getElementById('resetBtn').addEventListener('click',()=>{['e','t','w','s','f','g'].forEach(i=>document.getElementById('in_'+i).value='');document.getElementById('calcResult').innerHTML='';updateCharts([0,0,0,0,0,0]);suggestText.innerText='Calculate to get tailored suggestions.';});
+}
+
+function onCalculate(){
+const vals={e:+in_e.value||0,t:+in_t.value||0,w:+in_w.value||0,s:+in_s.value||0,f:+in_f.value||0,g:+in_g.value||0};
+const results={};for(const k in vals)results[k]=+(vals[k]*FACTORS[k]).toFixed(2);
+const total=Object.values(results).reduce((a,b)=>a+b,0).toFixed(2);
+calcResult.innerHTML=`<div>🌏 <b>${total} kg CO₂ / month</b></div>`;
+updateCharts(Object.values(results));
+suggestText.innerHTML=generateSuggestion({...results,total:+total});
+}
+
+function generateSuggestion(r){
+let base=`<strong>Total:</strong> ${r.total.toFixed(2)} kg CO₂ / month.<br>`;
+const items=[{k:'Electricity',v:r.e},{k:'Travel',v:r.t},{k:'Waste',v:r.w},{k:'Smoking',v:r.s},{k:'Food',v:r.f},{k:'Gadgets',v:r.g}];
+items.sort((a,b)=>b.v-a.v);const top=items[0];
+base+=`Main contributor: <b>${top.k}</b> (${top.v.toFixed(2)} kg).<ul style="text-align:left;margin:6px 0 0 14px">`;
+if(top.k==='Electricity')base+='<li>Use LED & solar where possible.</li><li>Unplug idle devices.</li>';
+else if(top.k==='Travel')base+='<li>Carpool, cycle, or use public transport.</li>';
+else if(top.k==='Waste')base+='<li>Compost organic waste and recycle plastics.</li>';
+else if(top.k==='Smoking')base+='<li>Reduce cigarette use — good for health and environment.</li>';
+else if(top.k==='Food')base+='<li>Prefer plant-based meals more often.</li>';
+else base+='<li>Turn off screens when not in use, enable power saver.</li>';
+base+='</ul>';return base;
+}
+
+function ensureCharts(){
+const barCtx=document.getElementById('barChart').getContext('2d');
+const pieCtx=document.getElementById('pieChart').getContext('2d');
+if(barChart&&pieChart)return;
+barChart=new Chart(barCtx,{type:'bar',data:{labels:['Electricity','Travel','Waste','Smoking','Food','Gadgets'],datasets:[{label:'kg CO₂',data:[0,0,0,0,0,0],backgroundColor:['#00ffff','#2a9df4','#ff7a4d','#ff4da6','#b3ff66','#66ccff']}]},options:{scales:{y:{beginAtZero:true,color:'#fff'}}}});
+pieChart=new Chart(pieCtx,{type:'pie',data:{labels:['Electricity','Travel','Waste','Smoking','Food','Gadgets'],datasets:[{data:[0,0,0,0,0,0],backgroundColor:['#00ffff','#2a9df4','#ff7a4d','#ff4da6','#b3ff66','#66ccff']}]},options:{plugins:{legend:{labels:{color:'#fff'}}}}});
+}
+function updateCharts(vals){barChart.data.datasets[0].data=vals;barChart.update();pieChart.data.datasets[0].data=vals;pieChart.update();}
+
+function renderAwareness(){leftCard.innerHTML=`<h3>🌿 Awareness</h3>
+<p>Every small action matters! Did you know?</p>
+<ul><li>1 tree absorbs 22 kg of CO₂ yearly.</li><li>Plastic takes 400+ years to decompose.</li><li>Using public transport can cut 2 tons CO₂ per year.</li></ul>
+<p style='margin-top:10px;'>Spread awareness in your community to multiply impact 💚</p>`;}
+
+function renderTips(){leftCard.innerHTML=`<h3>💡 Eco Tips</h3>
+<ul><li>Switch off lights when leaving room.</li><li>Use reusable bottles and bags.</li><li>Buy local produce.</li><li>Plant trees!</li><li>Prefer walking for short distances.</li><li>Repair instead of replace.</li></ul>`;}
+</script>
+</body>
+</html>
